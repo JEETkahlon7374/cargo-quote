@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Portal | Blue Ocean Star Cargo</title>
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        :root {
+            --bos-blue: #0070B8; 
+            --bos-dark: #004a7c;
+            --bg-light: #f0f4f7;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 6px solid var(--bos-blue);
+        }
+
+        .logo-area {
+            padding: 30px;
+            text-align: center;
+            background: #fff;
+        }
+
+        .logo-placeholder {
+            font-weight: bold;
+            font-size: 28px;
+            color: var(--bos-blue);
+            letter-spacing: 2px;
+        }
+
+        .form-content {
+            padding: 0 40px 40px 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--bos-blue);
+            outline: none;
+        }
+
+        .btn-submit {
+            background-color: var(--bos-blue);
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:disabled {
+            background-color: #ccc;
+        }
+
+        #success-msg {
+            display: none;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .check-icon {
+            font-size: 50px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-area">
+        <div class="logo-placeholder">BLUE OCEAN STAR</div>
+        <div style="font-size: 10px; color: #888; margin-top: 5px;">CARGO SERVICES L.L.C</div>
+    </div>
+
+    <form id="quoteForm" class="form-content">
+        <div class="input-group">
+            <label>Port of Loading (POL)</label>
+            <select id="pol" required></select>
+        </div>
+
+        <div class="input-group">
+            <label>Port of Destination (POD)</label>
+            <select id="pod" required></select>
+        </div>
+
+        <div class="input-group">
+            <label>Container Type</label>
+            <select id="container">
+                <option value="20ft STD">20ft STD</option>
+                <option value="40ft HC">40ft HC</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Cargo Information (Letters Only)</label>
+            <input type="text" id="cargo" placeholder="e.g. TEXTILES" 
+                   oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, '')" required>
+        </div>
+
+        <div class="input-group">
+            <label>Target Rate (USD)</label>
+            <input type="number" id="rate" placeholder="0.00" required>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">SUBMIT QUOTE REQUEST</button>
+    </form>
+
+    <div id="success-msg">
+        <div class="check-icon">✓</div>
+        <h2 style="color: var(--bos-blue);">Request Sent!</h2>
+        <p style="color: #666;">Our team has received your enquiry and will reply shortly.</p>
+        <button onclick="location.reload()" style="background: none; border: 1px solid #ccc; padding: 8px 15px; cursor: pointer; border-radius: 4px;">New Quote</button>
+    </div>
+</div>
+
+<script>
+    // 1. INITIALIZE EMAILJS (Replace with your Public Key)
+    emailjs.init("YOUR_PUBLIC_KEY");
+
+    const ports = [
+        "BANDAR ABBAS", "BUSHEHR", "KHORRAMSHAHR", "BANDAR IMAM KHOMEINI", 
+        "MUNDRA", "NHAVA SHEVA", "KANDLA", "KARACHI", "JEBEL ALI", 
+        "CHITTAGONG", "MALAYSIA", "NINGBO", "QINGDAO", "GUANGZHOU", 
+        "SHENZHEN", "TIANJIN", "JEDDAH", "DAMMAM", "SOHAR", 
+        "SOKHNA", "COLOMBO", "JAKARTA"
+    ];
+
+    // Populate Dropdowns
+    const polEl = document.getElementById('pol');
+    const podEl = document.getElementById('pod');
+    ports.sort().forEach(p => {
+        let opt = document.createElement("option");
+        opt.value = p; opt.text = p;
+        polEl.add(opt.cloneNode(true));
+        podEl.add(opt);
+    });
+
+    // 2. HANDLE SUBMISSION & SEND EMAIL
+    document.getElementById('quoteForm').onsubmit = function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = "Sending...";
+        btn.disabled = true;
+
+        const templateParams = {
+            pol_name: document.getElementById('pol').value,
+            pod_name: document.getElementById('pod').value,
+            container_type: document.getElementById('container').value,
+            cargo_desc: document.getElementById('cargo').value,
+            target_rate: document.getElementById('rate').value
+        };
+
+        // REPLACE THESE WITH YOUR OWN IDs FROM EMAILJS
+        const SERVICE_ID = "YOUR_SERVICE_ID";
+        const TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
+        emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams)
+            .then(function() {
+                document.getElementById('quoteForm').style.display = 'none';
+                document.getElementById('success-msg').style.display = 'block';
+            }, function(error) {
+                alert("Failed to send. Check your API keys.");
+                btn.innerHTML = "SUBMIT QUOTE REQUEST";
+                btn.disabled = false;
+            });
+    };
+</script>
+
+</body>
+</html>
